@@ -1,0 +1,207 @@
+{
+  "name": "informal-employment",
+  "title": "Informal Employment by Country and Region since 2000 (ILO)",
+  "description": "Nearly six in ten of the world's workers (58% in 2025) have informal jobs, outside labour law and social protection; in sub-Saharan Africa and South Asia it is more than 85%, in North America 8%. Informal employment as a share of total employment, for all workers, men and women and by sector, for 147 countries and the world's regions, from the International Labour Organization (ILOSTAT, SDG indicator 8.3.1). Updated annually.",
+  "keywords": [
+    "informal employment",
+    "informal economy",
+    "jobs",
+    "labour",
+    "SDG 8",
+    "ILO",
+    "ILOSTAT"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/",
+      "title": "Creative Commons Attribution 4.0 (ILO Rights and permissions: databases and datasets published from 3 May 2023). Attribution: International Labour Organization, ILOSTAT."
+    }
+  ],
+  "sources": [
+    {
+      "title": "International Labour Organization, ILOSTAT, SDG indicator 8.3.1: Proportion of informal employment in total employment by sex and economic activity (SDG_0831_SEX_ECO_RT_A)",
+      "path": "https://rplumber.ilo.org/data/indicator/?id=SDG_0831_SEX_ECO_RT_A&format=.csv"
+    },
+    {
+      "title": "ILO Rights and permissions",
+      "path": "https://www.ilo.org/rights-and-permissions"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "annual",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 430,
+    "gate": {
+      "resources": {
+        "informal-employment": {
+          "key": [
+            "area_code",
+            "year"
+          ],
+          "minRows": 3000
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "informal-employment",
+      "path": "data/informal-employment.csv",
+      "title": "Informal employment as a share of total employment by country, region and year",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "area_code",
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "area_code",
+            "type": "string",
+            "description": "ILOSTAT area code: ISO 3166-1 alpha-3 for countries; codes starting X for world, regional and income-group aggregates."
+          },
+          {
+            "name": "area",
+            "type": "string",
+            "description": "Country, region or group name as ILOSTAT gives it."
+          },
+          {
+            "name": "area_type",
+            "type": "string",
+            "description": "country or region (including world and income groups)."
+          },
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Year."
+          },
+          {
+            "name": "informal_share",
+            "type": "number",
+            "description": "Informal employment as a share of total employment, all workers. Per cent."
+          },
+          {
+            "name": "informal_share_men",
+            "type": "number",
+            "description": "The same for men. Per cent."
+          },
+          {
+            "name": "informal_share_women",
+            "type": "number",
+            "description": "The same for women. Per cent."
+          },
+          {
+            "name": "informal_share_agriculture",
+            "type": "number",
+            "description": "Informal employment as a share of employment in agriculture. Per cent."
+          },
+          {
+            "name": "informal_share_industry",
+            "type": "number",
+            "description": "The same in industry. Per cent."
+          },
+          {
+            "name": "informal_share_services",
+            "type": "number",
+            "description": "The same in services. Per cent."
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "description": "ILOSTAT source code of the all-workers figure (type and survey number, e.g. BA:15715 for a labour force survey; XA for ILO estimates)."
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "description": "ILOSTAT status of the all-workers figure: B break in series; blank if none."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "regions",
+      "title": "In sub-Saharan Africa and South Asia, more than 85% of workers have informal jobs",
+      "description": "Informal employment as a share of total employment by world region, 2025, ILO estimates (ILOSTAT, SDG indicator 8.3.1).",
+      "resources": [
+        "informal-employment"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 360,
+        "transform": [
+          {
+            "filter": "toNumber(datum.year) == 2025 && indexof([\"Sub-Saharan Africa\", \"Southern Asia\", \"South-Eastern Asia and the Pacific\", \"Northern Africa\", \"Latin America and the Caribbean\", \"Eastern Asia\", \"Arab States\", \"Central and Western Asia\", \"Eastern Europe\", \"Northern America\", \"Northern, Southern and Western Europe\", \"World\"], datum.area) >= 0"
+          },
+          {
+            "calculate": "toNumber(datum.informal_share)",
+            "as": "share"
+          },
+          {
+            "calculate": "datum.area == 'World' ? 'World' : 'Region'",
+            "as": "kind"
+          }
+        ],
+        "mark": {
+          "type": "bar"
+        },
+        "encoding": {
+          "y": {
+            "field": "area",
+            "type": "nominal",
+            "sort": "-x",
+            "axis": {
+              "title": null
+            }
+          },
+          "x": {
+            "field": "share",
+            "type": "quantitative",
+            "scale": {
+              "domain": [
+                0,
+                100
+              ]
+            },
+            "axis": {
+              "title": "Informal employment, % of all workers (2025)"
+            }
+          },
+          "color": {
+            "field": "kind",
+            "type": "nominal",
+            "legend": null,
+            "scale": {
+              "domain": [
+                "Region",
+                "World"
+              ],
+              "range": [
+                "#111827",
+                "#9ca3af"
+              ]
+            }
+          },
+          "tooltip": [
+            {
+              "field": "area",
+              "title": "Region"
+            },
+            {
+              "field": "share",
+              "type": "quantitative",
+              "format": ".1f",
+              "title": "Informal share (%)"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
